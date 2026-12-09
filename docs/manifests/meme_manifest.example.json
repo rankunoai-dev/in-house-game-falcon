@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "memes": [
+    {
+      "id": "victory-01",
+      "type": "gif",
+      "file": "Victory/victory-01.gif",
+      "title": "SHORT TITLE",
+      "caption": "One line of office-safe caption.",
+      "emoji": "🏆",
+      "category": "high_score",
+      "presentation": "comic_panel",
+      "durationMs": 1800,
+      "audioEnabled": false,
+      "probability": 1,
+      "cooldownMs": 3000,
+      "priority": 7,
+      "enabled": true,
+      "approved": true,
+      "approvedBy": "name of approver (kept server-side only)",
+      "licenceNote": "Where the asset came from and why internal use is allowed"
+    }
+  ]
+}

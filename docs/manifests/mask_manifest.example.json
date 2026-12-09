@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "masks": [
+    {
+      "assetId": "fr-mask-0001",
+      "displayName": "First L.",
+      "department": "Team / Department (optional, helps tell similar names apart)",
+      "photoPath": "Approved_Masks/fr-mask-0001.jpg",
+      "consentStatus": "approved",
+      "consentDate": "2026-12-01",
+      "enabled": true
+    }
+  ]
+}

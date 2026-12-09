@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "notes": "LOCAL MOCK. Fictional placeholders only. Real entries live in SharePoint: Falconrise_Carnival/Configuration/mask_manifest.json",
+  "masks": [
+    {
+      "assetId": "mock-mask-01",
+      "displayName": "Mock Mask: Deadline Dino",
+      "department": "Fictional",
+      "photoPath": "Approved_Masks/demo-mask-01.png",
+      "consentStatus": "approved",
+      "consentDate": "2026-12-01",
+      "enabled": true
+    },
+    {
+      "assetId": "mock-mask-02",
+      "displayName": "Mock Mask: Revoked Example",
+      "department": "Fictional",
+      "photoPath": "Approved_Masks/demo-mask-01.png",
+      "consentStatus": "revoked",
+      "enabled": true
+    },
+    {
+      "assetId": "mock-mask-03",
+      "displayName": "Mock Mask: Disabled Example",
+      "department": "Fictional",
+      "photoPath": "Approved_Masks/demo-mask-01.png",
+      "consentStatus": "approved",
+      "enabled": false
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "notes": "LOCAL MOCK. 'file' is relative to Meme_Assets/. The second entry points to a missing file on purpose (tests the fallback).",
+  "memes": [
+    {
+      "id": "mock-hit-stripes",
+      "type": "image",
+      "file": "Hit/demo-stripes.png",
+      "title": "STRIPES OF SUCCESS",
+      "caption": "Mock remote meme from the backend.",
+      "emoji": "🎪",
+      "category": "hit",
+      "presentation": "stall_tv",
+      "durationMs": 1600,
+      "audioEnabled": false,
+      "probability": 0.6,
+      "cooldownMs": 6000,
+      "priority": 3,
+      "enabled": true,
+      "approved": true
+    },
+    {
+      "id": "mock-missing-file",
+      "type": "gif",
+      "file": "Miss/this-file-does-not-exist.gif",
+      "title": "MISSING FILE TEST",
+      "caption": "If you can read this, the fallback card works.",
+      "emoji": "🧪",
+      "category": "miss",
+      "presentation": "popup_card",
+      "durationMs": 1500,
+      "audioEnabled": false,
+      "probability": 0.9,
+      "cooldownMs": 5000,
+      "priority": 2,
+      "enabled": true,
+      "approved": true
+    },
+    {
+      "id": "mock-unapproved",
+      "type": "image",
+      "file": "Hit/demo-stripes.png",
+      "title": "NOT APPROVED",
+      "caption": "This must never appear.",
+      "category": "hit",
+      "presentation": "popup_card",
+      "durationMs": 1500,
+      "audioEnabled": false,
+      "probability": 1,
+      "cooldownMs": 1000,
+      "priority": 9,
+      "enabled": true,
+      "approved": false
+    }
+  ]
+}
