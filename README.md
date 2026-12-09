@@ -37,7 +37,7 @@ npm run dev
 | `npm test` | Run the Vitest suite (62 tests) |
 | `npm run typecheck` | `tsc --noEmit` |
 
-Needs Node 18.18 or newer.
+Needs Node 20 or newer (Tailwind 4 requires it).
 
 ---
 
