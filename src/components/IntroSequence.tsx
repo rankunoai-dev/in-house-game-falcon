@@ -18,11 +18,14 @@ interface Props {
   onHowTo: () => void;
   onSettings: () => void;
   onAdmin: () => void;
+  /** Skip the curtain animation and show the title screen at once (returning visitors / next customer). */
+  instant?: boolean;
 }
 
-export function IntroSequence({ reducedMotion, challengeScore, onStart, onHowTo, onSettings, onAdmin }: Props) {
-  const [stage, setStage] = useState<Stage>(reducedMotion ? 'reveal' : 'curtain');
-  const [lineIndex, setLineIndex] = useState(-1);
+export function IntroSequence({ reducedMotion, challengeScore, onStart, onHowTo, onSettings, onAdmin, instant = false }: Props) {
+  const skipAnimation = reducedMotion || instant;
+  const [stage, setStage] = useState<Stage>(skipAnimation ? 'reveal' : 'curtain');
+  const [lineIndex, setLineIndex] = useState(skipAnimation ? LINES.length - 1 : -1);
   const [prefs, setPrefs] = useSoundPrefs();
   const timers = useRef<number[]>([]);
 
@@ -38,7 +41,7 @@ export function IntroSequence({ reducedMotion, challengeScore, onStart, onHowTo,
   }, []);
 
   useEffect(() => {
-    if (reducedMotion) return;
+    if (skipAnimation) return;
     const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
     at(450, () => setStage('peek'));
     at(1500, () => setStage('rope'));
@@ -50,7 +53,9 @@ export function IntroSequence({ reducedMotion, challengeScore, onStart, onHowTo,
     LINES.forEach((_, i) => at(3800 + i * 760, () => setLineIndex(i)));
     at(3800 + LINES.length * 760 + 500, () => setStage('reveal'));
     return clearTimers;
-  }, [reducedMotion]);
+    // The animation runs once, on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Any key skips the intro
   useEffect(() => {

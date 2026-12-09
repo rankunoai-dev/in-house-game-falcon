@@ -43,6 +43,11 @@ export default function App() {
   const [showHowTo, setShowHowTo] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showAdmin, setShowAdmin] = useState(false);
+  // The curtain intro plays once per visit; afterwards the title screen shows instantly.
+  const [introSeen, setIntroSeen] = useState(false);
+  useEffect(() => {
+    if (screen !== 'intro') setIntroSeen(true);
+  }, [screen]);
   const playId = useRef<Promise<string | null> | null>(null);
   const [setupChoice, setSetupChoice] = useState<SetupResult | null>(null);
   const [roundKey, setRoundKey] = useState(0);
@@ -124,6 +129,7 @@ export default function App() {
           onHowTo={() => setShowHowTo(true)}
           onSettings={() => setShowSettings(true)}
           onAdmin={() => setShowAdmin(true)}
+          instant={introSeen}
         />
       )}
 
