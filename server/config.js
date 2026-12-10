@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import path from 'node:path';
 
 const bool = (v, d = false) => (v === undefined || v === '' ? d : ['1', 'true', 'yes', 'on'].includes(String(v).toLowerCase()));
 
@@ -35,6 +36,8 @@ export const config = {
   adminPassword: process.env.ADMIN_PASSWORD || '',
   /** Optional JSON file to keep the play log across restarts (e.g. on a Railway volume). */
   playsFile: process.env.PLAYS_FILE || '',
+  /** Shared Stress Busters file. Defaults to busters.json next to PLAYS_FILE. */
+  bustersFile: process.env.BUSTERS_FILE || (process.env.PLAYS_FILE ? path.join(path.dirname(process.env.PLAYS_FILE), 'busters.json') : ''),
   serveStatic: bool(process.env.SERVE_STATIC, false),
   throwsPerRound: Number(process.env.THROWS_PER_ROUND || 10),
   minRoundMs: Number(process.env.MIN_ROUND_MS || 8000),

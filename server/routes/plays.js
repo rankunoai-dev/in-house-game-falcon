@@ -89,10 +89,10 @@ function hitsFrom(v) {
 }
 
 /** Target leaderboard and who-hit-whom, from every round in the log. */
-export function targetStats(list) {
+export function targetStats(list, extraCustomNames = new Set()) {
   const targets = new Map();
   const pairs = new Map();
-  const customNames = new Set(list.filter((p) => p.custom).map((p) => p.custom.name.toLowerCase()));
+  const customNames = new Set([...extraCustomNames, ...list.filter((p) => p.custom).map((p) => p.custom.name.toLowerCase())]);
   for (const p of list) {
     const faced = new Set([p.target, ...(p.targetsFaced ?? [])].filter(Boolean).map((n) => n.toLowerCase()));
     const display = new Map([p.target, ...(p.targetsFaced ?? []), ...Object.keys(p.targetHits ?? {})].filter(Boolean).map((n) => [n.toLowerCase(), n]));
@@ -119,6 +119,12 @@ export function targetStats(list) {
     .slice(0, 25);
   const rivalries = [...pairs.values()].sort((a, b) => b.hits - a.hits || b.rounds - a.rounds).slice(0, 20);
   return { mostTargeted, rivalries };
+}
+
+// Set by the busters router (avoids a circular import).
+let busterNamesFn = () => new Set();
+export function setBusterNamesSource(fn) {
+  busterNamesFn = fn;
 }
 
 export function resetPlays() {
@@ -190,7 +196,7 @@ playsRouter.get('/admin/plays', adminLimit, (req, res) => {
     // Rupees collected at the stall rate (₹10 per shot), for finished rounds.
     shotsTaken: finished.reduce((n, p) => n + (p.totalThrows ?? 0), 0),
     customTargets: list.filter((p) => p.custom).length,
-    ...targetStats(list),
+    ...targetStats(list, busterNamesFn()),
   };
   res.json({ plays: list, stats });
 });

@@ -1,8 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { CUSTOM_ID, buildCustomTarget, isOfficeSafe, setCustomTarget } from '../src/config/customTarget';
+import { CUSTOM_ID, buildCustomTarget, isOfficeSafe, setCommunityBusters, setCustomTarget } from '../src/config/customTarget';
 import { getCharacter, trendyLinesFor } from '../src/config/gameConfig';
 
-afterEach(() => setCustomTarget(null));
+afterEach(() => {
+  setCustomTarget(null);
+  setCommunityBusters([]);
+});
 
 describe('Stress Buster custom target', () => {
   it('builds a target from a name and anger words', () => {
@@ -29,5 +32,12 @@ describe('Stress Buster custom target', () => {
     setCustomTarget({ name: 'Monday Morning', lines: ['Phir se?'] });
     expect(getCharacter(CUSTOM_ID)).toMatchObject({ id: CUSTOM_ID, name: 'Monday Morning' });
     expect(trendyLinesFor(CUSTOM_ID)).toEqual(['Phir se?']);
+  });
+
+  it('resolves community busters shared by other players', () => {
+    setCommunityBusters([{ id: 'buster-abc', name: 'Reply All', lines: ['Mat karo!'] }]);
+    expect(getCharacter('buster-abc')).toMatchObject({ id: 'buster-abc', name: 'Reply All' });
+    expect(trendyLinesFor('buster-abc')).toEqual(['Mat karo!']);
+    expect(trendyLinesFor('buster-gone')).toEqual([]);
   });
 });

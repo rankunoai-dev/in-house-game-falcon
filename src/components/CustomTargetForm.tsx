@@ -7,6 +7,7 @@ import {
   getCustomTarget,
   setCustomTarget,
 } from '../config/customTarget';
+import { shareBuster } from '../services/busters';
 
 interface Props {
   onCreated: () => void;
@@ -22,6 +23,7 @@ export function CustomTargetForm({ onCreated, onCancel }: Props) {
     return Array.from({ length: CUSTOM_LINES_MAX }, (_, i) => l[i] ?? '');
   });
   const [error, setError] = useState('');
+  const [share, setShare] = useState(true);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -31,6 +33,8 @@ export function CustomTargetForm({ onCreated, onCancel }: Props) {
       return;
     }
     setCustomTarget(r.target);
+    // Shared in the background: the game starts at once even without a backend.
+    if (share) void shareBuster(r.target);
     onCreated();
   };
 
@@ -78,6 +82,15 @@ export function CustomTargetForm({ onCreated, onCancel }: Props) {
           />
         ))}
       </div>
+
+      <label className="mt-3 flex cursor-pointer items-start gap-2 text-sm text-fr-cream">
+        <input type="checkbox" className="mt-0.5 h-5 w-5 accent-fr-yellow" checked={share} onChange={(e) => setShare(e.target.checked)} />
+        <span>
+          <b className="font-display text-base tracking-wide text-fr-yellow">ADD TO THE TRENDY LIST FOR EVERYONE</b>
+          <br />
+          Others can pick this target too and will see your anger words (not your name).
+        </span>
+      </label>
 
       {error && (
         <p className="mt-2 font-bold text-fr-yellow" role="alert">

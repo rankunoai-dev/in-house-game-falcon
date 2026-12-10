@@ -1,6 +1,7 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
-import { Download, Lock, RefreshCw } from 'lucide-react';
+import { Download, Lock, RefreshCw, Trash2 } from 'lucide-react';
 import { CARNIVAL_CONFIG } from '../config/gameConfig';
+import { AdminBuster, deleteAdminBuster, fetchAdminBusters } from '../services/busters';
 import { PlayRecord, PlayStats, fetchAdminPlays } from '../services/playLog';
 import { Modal } from './ui/Modal';
 
@@ -55,6 +56,7 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [updated, setUpdated] = useState<Date | null>(null);
+  const [busters, setBusters] = useState<AdminBuster[]>([]);
 
   const load = useCallback(async (pw: string) => {
     setBusy(true);
@@ -66,6 +68,7 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
       return false;
     }
     setError('');
+    fetchAdminBusters(pw).then((b) => b && setBusters(b));
     setPlays(r.plays);
     setStats(r.stats);
     setUpdated(new Date());
@@ -92,6 +95,12 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
     a.download = `bhad-ass-players-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
+  };
+
+  const removeBuster = async (b: AdminBuster) => {
+    if (!window.confirm(`Remove "${b.name}" from the Trendy list for everyone?`)) return;
+    if (await deleteAdminBuster(password, b.id)) setBusters((list) => list.filter((x) => x.id !== b.id));
+    else setError('Could not remove it. Try again.');
   };
 
   const { currency, costPerShot } = CARNIVAL_CONFIG.wallet;
@@ -204,6 +213,29 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
               </section>
             </div>
           )}
+          <section className="mb-3 rounded-xl border-[3px] border-fr-ink bg-white/70 p-2" aria-labelledby="community-busters">
+            <h3 id="community-busters" className="font-display text-xl tracking-wide">
+              ✍️ COMMUNITY STRESS BUSTERS ({busters.length})
+            </h3>
+            <p className="mb-1 text-xs text-fr-ink/60">Shared by players and shown to everyone in the Trendy list. Remove anything that isn't okay.</p>
+            {busters.length === 0 ? (
+              <p className="text-sm text-fr-ink/60">None shared yet.</p>
+            ) : (
+              <ul className="max-h-48 divide-y divide-fr-ink/10 overflow-auto">
+                {busters.map((b) => (
+                  <li key={b.id} className="flex items-start justify-between gap-2 py-1 text-sm">
+                    <div>
+                      <span className="font-bold">{b.name}</span> <span className="text-xs text-fr-ink/60">by {b.createdBy} · {fmtTime(b.createdAt)}</span>
+                      <div className="text-xs text-fr-ink/75">{b.lines.map((l) => `"${l}"`).join(' · ')}</div>
+                    </div>
+                    <button type="button" className="icon-btn shrink-0" onClick={() => void removeBuster(b)} aria-label={`Remove ${b.name}`} title="Remove for everyone">
+                      <Trash2 size={16} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
           <p className="mb-1 text-[11px] text-fr-ink/60">"Collected" assumes every finished round was paid at {currency}{costPerShot} a shot.</p>
 
           <div className="mb-2 flex flex-wrap items-center gap-2">

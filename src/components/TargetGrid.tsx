@@ -1,6 +1,7 @@
-import { useState } from 'react';
-import { CUSTOM_ID } from '../config/customTarget';
-import { CHARACTERS, ROSTER, customProfile } from '../config/gameConfig';
+import { useEffect, useState } from 'react';
+import { CUSTOM_ID, getCommunityBusters, onCommunityChange } from '../config/customTarget';
+import { CHARACTERS, ROSTER, busterProfile, customProfile } from '../config/gameConfig';
+import { refreshCommunityBusters } from '../services/busters';
 import { CharacterId } from '../types/game';
 import { CharacterAvatar } from './art/CharacterAvatar';
 import { CustomTargetForm } from './CustomTargetForm';
@@ -24,7 +25,15 @@ export function TargetGrid({ onPick, currentId, compact = false, onFormOpenChang
     onFormOpenChange?.(open);
   };
   const custom = customProfile();
+  const [community, setCommunity] = useState(getCommunityBusters);
+  useEffect(() => {
+    const off = onCommunityChange(() => setCommunity(getCommunityBusters()));
+    void refreshCommunityBusters();
+    return off;
+  }, []);
   const deals = ROSTER.filter((c) => !DEFAULT_IDS.has(c.id));
+  // Shared by other players; the customer's own buster is already shown at the top.
+  const shared = community.filter((b) => b.name.toLowerCase() !== custom?.name.toLowerCase()).map(busterProfile);
   const tile = (on: boolean) =>
     `group relative flex flex-col items-center rounded-2xl border-[3px] border-fr-ink p-1.5 transition hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-fr-yellow ${
       on ? 'bg-fr-yellow/30' : 'bg-fr-cream/10 hover:bg-fr-cream/20'
@@ -81,6 +90,14 @@ export function TargetGrid({ onPick, currentId, compact = false, onFormOpenChang
             {deals.map((c) => (
               <button key={c.id} type="button" onClick={() => onPick(c.id)} className={tile(c.id === currentId)} aria-label={`Choose ${c.name}`} aria-current={c.id === currentId || undefined}>
                 {c.id === currentId && <span className="absolute right-1 top-1 rounded bg-fr-ink px-1 text-[10px] font-bold text-fr-yellow">NOW</span>}
+                <CharacterAvatar profile={c} mood="smug" size={compact ? 58 : 72} showName={false} />
+                <span className="mt-0.5 text-center font-display text-lg leading-tight tracking-wide text-fr-cream sm:text-xl">{c.name}</span>
+              </button>
+            ))}
+            {shared.map((c) => (
+              <button key={c.id} type="button" onClick={() => onPick(c.id)} className={tile(c.id === currentId)} aria-label={`Choose ${c.name}, a community Stress Buster`} aria-current={c.id === currentId || undefined}>
+                {c.id === currentId && <span className="absolute right-1 top-1 rounded bg-fr-ink px-1 text-[10px] font-bold text-fr-yellow">NOW</span>}
+                <span className="absolute left-1 top-1 z-10 rounded bg-fr-coral px-1 text-[10px] font-bold text-fr-cream" title="Added by a player">✍️ NEW</span>
                 <CharacterAvatar profile={c} mood="smug" size={compact ? 58 : 72} showName={false} />
                 <span className="mt-0.5 text-center font-display text-lg leading-tight tracking-wide text-fr-cream sm:text-xl">{c.name}</span>
               </button>

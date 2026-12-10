@@ -25,32 +25,39 @@ export function setCustomTarget(t: CustomTarget | null) {
   current = t;
 }
 
-// Office-safe check: common abuses in English and Hinglish. Whole words only,
-// after squashing repeated letters and common look-alike symbols.
-const BLOCKED = [
-  'fuck', 'fuk', 'fck', 'shit', 'bitch', 'bastard', 'asshole', 'dick', 'cunt', 'whore', 'slut', 'pussy', 'porn', 'sex', 'rape', 'nude',
-  'chutiya', 'chutiye', 'chutia', 'chut', 'bhosdi', 'bhosdike', 'bhosda', 'madarchod', 'mc', 'bc', 'behenchod', 'bhenchod', 'benchod',
-  'gaand', 'gand', 'gandu', 'lund', 'lauda', 'lawda', 'loda', 'randi', 'harami', 'kutta', 'kutti', 'kamina', 'kamine', 'saala', 'saali', 'tatti',
-];
-const BLOCKED_SET = new Set(BLOCKED);
-// Also caught as the start of a longer word ("fucking", "bhosdiwala"…).
-const BLOCKED_PREFIXES = ['fuck', 'shit', 'bitch', 'asshol', 'chutiy', 'bhosd', 'madarch', 'behench', 'bhench', 'benchod', 'gandu', 'lauda', 'lawda', 'randi', 'harami'];
-const LEET: Record<string, string> = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '@': 'a', $: 's' };
+// ---- Community Stress Busters (shared by other players, from the server) ----
+export const BUSTER_PREFIX = 'buster-';
 
-function words(text: string): string[] {
-  const plain = text
-    .toLowerCase()
-    .replace(/[01345@$7]/g, (c) => LEET[c] ?? c)
-    .split(/[^\p{L}]+/u)
-    .filter(Boolean);
-  // Each word as typed and with repeated letters squashed ("fuuuck" -> "fuck").
-  return plain.flatMap((w) => [w, w.replace(/(.)\1+/g, '$1')]);
+export interface SharedBuster extends CustomTarget {
+  /** Roster id: BUSTER_PREFIX + the server's id. */
+  id: string;
 }
 
-/** True when the text has no blocked word (also checks with letters squashed, e.g. "fuuuck"). */
-export function isOfficeSafe(text: string): boolean {
-  return !words(text).some((w) => BLOCKED_SET.has(w) || BLOCKED_PREFIXES.some((b) => w.startsWith(b)));
+let community: SharedBuster[] = [];
+const listeners = new Set<() => void>();
+
+export function getCommunityBusters(): SharedBuster[] {
+  return community;
 }
+
+export function setCommunityBusters(list: SharedBuster[]) {
+  community = list;
+  listeners.forEach((l) => l());
+}
+
+/** Adds or updates one buster (after sharing) without waiting for a reload. */
+export function upsertCommunityBuster(b: SharedBuster) {
+  setCommunityBusters([b, ...community.filter((x) => x.id !== b.id)]);
+}
+
+export function onCommunityChange(fn: () => void): () => void {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+// Office-safe check, shared with the server (which checks again before sharing a Stress Buster).
+export { isOfficeSafe } from '../../shared/officeSafe.js';
+import { isOfficeSafe } from '../../shared/officeSafe.js';
 
 export function cleanCustomName(raw: string): string {
   return raw
@@ -69,6 +76,10 @@ export function cleanAngerLine(raw: string): string {
 }
 
 /** Validates the form. Returns the cleaned target, or an error to show. */
+export function findCommunityBuster(id: string): SharedBuster | undefined {
+  return community.find((b) => b.id === id);
+}
+
 export function buildCustomTarget(name: string, rawLines: string[]): { ok: true; target: CustomTarget } | { ok: false; error: string } {
   const n = cleanCustomName(name);
   if (n.length < 2) return { ok: false, error: 'Enter a name (at least 2 letters).' };

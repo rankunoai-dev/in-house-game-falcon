@@ -91,7 +91,17 @@ In setup (the **✍️ STRESS BUSTER** tab) or in the "Who's next?" picker after
 hit, a player can type any name and up to three lines of anger words (60
 characters each). The words pop up every time that target is hit. Common
 abuses in English and Hinglish are refused with "Keep it office-safe!". The
-custom target is kept in memory only and is cleared on **Next customer**.
+custom target is cleared on **Next customer**.
+
+**Shared with everyone:** the box "Add to the Trendy list for everyone" is
+ticked by default. A shared buster appears in the Trendy Deals list (marked
+✍️ NEW) for every player, who can pick it and see its anger words. The same
+name shared twice becomes one entry with the new lines added (up to 6). The
+server checks the words again before sharing. Other players never see who made
+it; the admin panel does, and has a 🗑️ button to remove any buster for
+everyone. Shared busters are saved to `BUSTERS_FILE`, or to `busters.json`
+next to `PLAYS_FILE` if only that is set. Without either, they reset when the
+server restarts.
 
 - It needs the backend (for example the Railway deployment). With static
   hosting only, the panel says the server can't be reached.

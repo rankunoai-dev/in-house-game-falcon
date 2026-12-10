@@ -128,3 +128,37 @@ describe('backend: admin play log', () => {
     expect((await post('/api/plays/start', { playerName: '' })).status).toBe(400);
   });
 });
+
+describe('backend: community Stress Busters', () => {
+  const pw = { 'x-admin-password': 'correct-horse-battery' };
+
+  it('shares a buster with everyone, merges the same name and refuses abuse', async () => {
+    const r1 = await post('/api/busters', { name: 'Monday  Morning', lines: ['Phir se?', '<b>x</b>'], createdBy: 'Meera' });
+    expect(r1.status).toBe(201);
+    const { buster } = await r1.json();
+    expect(buster).toEqual({ id: buster.id, name: 'Monday Morning', lines: ['Phir se?', 'bx/b'], createdAt: expect.any(String) });
+    expect(buster.createdBy).toBeUndefined(); // the player's name stays private
+
+    const r2 = await post('/api/busters', { name: 'monday morning', lines: ['Phir se?', 'Alarm band karo'], createdBy: 'Kiran' });
+    expect(r2.status).toBe(200);
+    expect((await r2.json()).buster.lines).toEqual(['Phir se?', 'bx/b', 'Alarm band karo']);
+
+    expect((await post('/api/busters', { name: 'Boss', lines: ['tu chutiya hai'] })).status).toBe(422);
+    expect((await post('/api/busters', { name: 'B', lines: ['hi'] })).status).toBe(400);
+
+    const list = await (await fetch(base + '/api/busters')).json();
+    expect(list.busters.map((b: { name: string }) => b.name)).toEqual(['Monday Morning']);
+  });
+
+  it('lets only the admin see creators and remove a buster', async () => {
+    expect((await fetch(base + '/api/admin/busters')).status).toBe(401);
+    const admin = await (await fetch(base + '/api/admin/busters', { headers: pw })).json();
+    const b = admin.busters.find((x: { name: string }) => x.name === 'Monday Morning');
+    expect(b.createdBy).toBe('Meera, Kiran');
+
+    expect((await fetch(base + `/api/admin/busters/${b.id}`, { method: 'DELETE' })).status).toBe(401);
+    expect((await fetch(base + `/api/admin/busters/${b.id}`, { method: 'DELETE', headers: pw })).status).toBe(200);
+    const list = await (await fetch(base + '/api/busters')).json();
+    expect(list.busters).toHaveLength(0);
+  });
+});

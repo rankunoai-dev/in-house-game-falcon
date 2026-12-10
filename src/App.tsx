@@ -13,6 +13,7 @@ import { createAssetProvider } from './services/assetProvider';
 import { soundEngine } from './services/audio/soundEngine';
 import { RoundSession, saveNickname, startRoundSession } from './services/leaderboard';
 import { MemeEngine } from './services/memeEngine/memeEngine';
+import { setSharerName } from './services/busters';
 import { finishPlay, startPlay } from './services/playLog';
 import { loadSettings, saveSettings } from './services/settings';
 import { readChallengeScore } from './services/share';
@@ -56,6 +57,7 @@ export default function App() {
   const [session, setSession] = useState<RoundSession | null>(null);
   // The current customer's name: kept in memory only and cleared on "Next customer".
   const [playerName, setPlayerName] = useState('');
+  useEffect(() => setSharerName(playerName), [playerName]);
 
   useEffect(() => {
     const t = window.setTimeout(() => void loadGameView(), 1200);

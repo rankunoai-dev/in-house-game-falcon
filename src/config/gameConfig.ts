@@ -14,7 +14,7 @@ import {
   WeaponDefinition,
   WeaponId,
 } from '../types/game';
-import { CUSTOM_ID, getCustomTarget } from './customTarget';
+import { BUSTER_PREFIX, CUSTOM_ID, SharedBuster, findCommunityBuster, getCustomTarget } from './customTarget';
 import { TRENDY_DEALS, TrendyDeal } from './trendyDeals';
 
 const env = import.meta.env ?? {};
@@ -258,14 +258,24 @@ export function customProfile(): CharacterProfile | null {
   return { ...profileFromDeal({ name: t.name, lines: t.lines }), id: CUSTOM_ID, idleTagline: 'Stress Buster mode: ON. Let it all out!', bio: 'Custom target' };
 }
 
+/** A Stress Buster another player shared: shown in the Trendy Deals list. */
+export function busterProfile(b: SharedBuster): CharacterProfile {
+  return { ...profileFromDeal({ name: b.name, lines: b.lines }), id: b.id, idleTagline: 'Community Stress Buster. Hit to see the anger words!', bio: 'Community Stress Buster' };
+}
+
 export function getCharacter(id: string): CharacterProfile {
   if (id === CUSTOM_ID) return customProfile() ?? CHARACTERS[0];
+  if (id.startsWith(BUSTER_PREFIX)) {
+    const b = findCommunityBuster(id);
+    return b ? busterProfile(b) : CHARACTERS[0];
+  }
   return ROSTER.find((c) => c.id === id) ?? CHARACTERS[0];
 }
 
 /** The catchphrase(s) shown when this person is hit. */
 export function trendyLinesFor(id: string): string[] {
   if (id === CUSTOM_ID) return getCustomTarget()?.lines ?? [];
+  if (id.startsWith(BUSTER_PREFIX)) return findCommunityBuster(id)?.lines ?? [];
   const deal = TRENDY_DEALS.find((d) => d.characterId === id || (!d.characterId && dealId(d.name) === id));
   return deal?.lines.filter((l) => l.trim().length > 0) ?? [];
 }

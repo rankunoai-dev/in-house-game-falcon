@@ -7,6 +7,7 @@ import { sourceMode } from './integrations/assetSource.js';
 import { resolveAuth } from './middleware/auth.js';
 import { quietLogger, securityHeaders } from './middleware/security.js';
 import { assetsRouter } from './routes/assets.js';
+import { bustersRouter } from './routes/busters.js';
 import { leaderboardRouter } from './routes/leaderboard.js';
 import { playsRouter } from './routes/plays.js';
 
@@ -32,6 +33,7 @@ export function createServer() {
   app.get('/api/health', (_req, res) => res.json({ ok: true, assets: sourceMode(), auth: config.authMode }));
   app.use('/api/assets', assetsRouter);
   app.use('/api', playsRouter);
+  app.use('/api', bustersRouter);
   app.use('/api', leaderboardRouter);
 
   if (config.serveStatic) {
