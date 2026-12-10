@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { CUSTOM_ID, getCustomTarget, setCustomTarget } from './config/customTarget';
 import { CARNIVAL_CONFIG, getCharacter } from './config/gameConfig';
 import { AdminPanel } from './components/AdminPanel';
 import { ExitScreen } from './components/ExitScreen';
@@ -98,7 +99,7 @@ export default function App() {
     setScreen('play');
     startRoundSession(choice.difficulty).then(setSession);
     // Organiser play log (admin panel). Silently skipped without a backend.
-    playId.current = startPlay(playerName || 'Guest', getCharacter(choice.characterId).name, choice.difficulty);
+    playId.current = startPlay(playerName || 'Guest', getCharacter(choice.characterId).name, choice.difficulty, choice.characterId === CUSTOM_ID ? getCustomTarget() : null);
   };
 
   const roundSetup: RoundSetup | null = setupChoice
@@ -113,6 +114,7 @@ export default function App() {
   const nextCustomer = () => {
     setPlayerName('');
     saveNickname('');
+    setCustomTarget(null);
     setSetupChoice(null);
     setResult(null);
     setSession(null);
@@ -163,7 +165,7 @@ export default function App() {
           setup={roundSetup}
           memeEngine={memeEngine}
           onRoundOver={(s) => {
-            playId.current?.then((id) => finishPlay(id, s));
+            playId.current?.then((id) => finishPlay(id, s, getCustomTarget()));
             playId.current = null;
             setResult(s);
             setScreen('results');

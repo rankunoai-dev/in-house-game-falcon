@@ -19,6 +19,7 @@ function randomDefault(): string {
 export function TargetSwitcher({ currentId, paused, onPick }: Props) {
   const [left, setLeft] = useState<number>(CARNIVAL_CONFIG.chooseTargetSeconds);
   const done = useRef(false);
+  const [typing, setTyping] = useState(false);
   const current = getCharacter(currentId);
 
   const pick = (id: string) => {
@@ -29,7 +30,7 @@ export function TargetSwitcher({ currentId, paused, onPick }: Props) {
   };
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || typing) return;
     if (left <= 0) {
       pick(randomDefault());
       return;
@@ -37,7 +38,7 @@ export function TargetSwitcher({ currentId, paused, onPick }: Props) {
     const t = window.setTimeout(() => setLeft((n) => n - 1), 1000);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [left, paused]);
+  }, [left, paused, typing]);
 
   return (
     <div className="absolute inset-0 z-40 flex items-start justify-center overflow-y-auto bg-fr-ink/80 p-3 backdrop-blur-sm sm:items-center">
@@ -47,7 +48,7 @@ export function TargetSwitcher({ currentId, paused, onPick }: Props) {
             🎯 BULLSEYE! WHO'S NEXT?
           </h2>
           <span className="rounded-full border-[3px] border-fr-ink bg-fr-cream px-3 py-0.5 font-display text-lg text-fr-ink" aria-live="polite">
-            Auto-pick in {left}s
+            {typing ? 'Take your time ✍️' : `Auto-pick in ${left}s`}
           </span>
         </div>
         <div className="mb-4 flex flex-wrap gap-2">
@@ -58,7 +59,7 @@ export function TargetSwitcher({ currentId, paused, onPick }: Props) {
             🎲 SURPRISE ME
           </button>
         </div>
-        <TargetGrid compact currentId={currentId} onPick={pick} />
+        <TargetGrid compact currentId={currentId} onPick={pick} onFormOpenChange={setTyping} />
       </div>
     </div>
   );

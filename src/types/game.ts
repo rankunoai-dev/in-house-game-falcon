@@ -204,6 +204,10 @@ export interface GameResultSummary {
   timestamp: string;
   durationMs: number;
   throws: ThrowRecord[];
+  /** Hits per target name (targets can change after every hit). */
+  targetHits?: Record<string, number>;
+  /** Everyone who was in the hot seat this round, in order. */
+  targetsFaced?: string[];
 }
 
 export interface LeaderboardEntry {

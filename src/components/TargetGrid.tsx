@@ -1,18 +1,29 @@
-import { CHARACTERS, ROSTER } from '../config/gameConfig';
+import { useState } from 'react';
+import { CUSTOM_ID } from '../config/customTarget';
+import { CHARACTERS, ROSTER, customProfile } from '../config/gameConfig';
 import { CharacterId } from '../types/game';
 import { CharacterAvatar } from './art/CharacterAvatar';
+import { CustomTargetForm } from './CustomTargetForm';
 
 interface Props {
   onPick: (id: CharacterId) => void;
   currentId?: string;
   /** Smaller avatars, for the in-game overlay. */
   compact?: boolean;
+  /** Told when the Stress Buster form opens or closes (the in-game auto-pick waits while typing). */
+  onFormOpenChange?: (open: boolean) => void;
 }
 
 const DEFAULT_IDS = new Set(CHARACTERS.map((c) => c.id));
 
-/** The five default targets, then everyone from the Trendy Deals list. */
-export function TargetGrid({ onPick, currentId, compact = false }: Props) {
+/** Stress Buster (your own target), the five default targets, then everyone from the Trendy Deals list. */
+export function TargetGrid({ onPick, currentId, compact = false, onFormOpenChange }: Props) {
+  const [formOpen, setFormOpenState] = useState(false);
+  const setFormOpen = (open: boolean) => {
+    setFormOpenState(open);
+    onFormOpenChange?.(open);
+  };
+  const custom = customProfile();
   const deals = ROSTER.filter((c) => !DEFAULT_IDS.has(c.id));
   const tile = (on: boolean) =>
     `group relative flex flex-col items-center rounded-2xl border-[3px] border-fr-ink p-1.5 transition hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-fr-yellow ${
@@ -21,6 +32,36 @@ export function TargetGrid({ onPick, currentId, compact = false }: Props) {
 
   return (
     <div>
+      {formOpen ? (
+        <div className="mb-4">
+          <CustomTargetForm
+            onCancel={() => setFormOpen(false)}
+            onCreated={() => {
+              setFormOpen(false);
+              onPick(CUSTOM_ID);
+            }}
+          />
+        </div>
+      ) : (
+        <div className="mb-4 flex flex-wrap items-stretch gap-2">
+          {custom && (
+            <button type="button" onClick={() => onPick(CUSTOM_ID)} className={`${tile(currentId === CUSTOM_ID)} min-w-28`} aria-label={`Choose ${custom.name}`}>
+              {currentId === CUSTOM_ID && <span className="absolute right-1 top-1 rounded bg-fr-ink px-1 text-[10px] font-bold text-fr-yellow">NOW</span>}
+              <CharacterAvatar profile={custom} mood="smug" size={compact ? 58 : 72} showName={false} />
+              <span className="mt-0.5 text-center font-display text-lg leading-tight tracking-wide text-fr-cream sm:text-xl">{custom.name}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setFormOpen(true)}
+            className="flex flex-1 flex-col items-center justify-center rounded-2xl border-[3px] border-dashed border-fr-yellow bg-fr-coral/25 px-4 py-3 text-center transition hover:-translate-y-0.5 hover:bg-fr-coral/40 focus-visible:ring-4 focus-visible:ring-fr-yellow"
+          >
+            <span className="font-display text-2xl tracking-wide text-fr-yellow">✍️ {custom ? 'EDIT YOUR STRESS BUSTER' : 'STRESS BUSTER: ENTER ANY NAME'}</span>
+            <span className="text-sm text-fr-cream/85">Type a name + your anger words, and start releasing your stress!</span>
+          </button>
+        </div>
+      )}
+
       <h3 className="mb-2 font-display text-xl tracking-wide text-fr-cream">THE USUAL SUSPECTS</h3>
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
         {CHARACTERS.map((c) => (

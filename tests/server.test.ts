@@ -107,6 +107,23 @@ describe('backend: admin play log', () => {
     expect(done).toMatchObject({ status: 'finished', score: 450, hits: 3, target: 'Saurav' });
   });
 
+  it('records Stress Buster targets and ranks the most targeted people', async () => {
+    const a = await (await post('/api/plays/start', { playerName: 'Meera', target: 'Monday Blues', difficulty: 'corporate', custom: { name: 'Monday Blues', words: ['Phir se <b>Monday</b>?', ''] } })).json();
+    await post(`/api/plays/${a.id}/finish`, { score: 300, hits: 3, totalThrows: 10, accuracy: 30, durationMs: 1000, targetHits: { 'Monday Blues': 2, Rajat: 1 }, targetsFaced: ['Monday Blues', 'Rajat'] });
+    const b = await (await post('/api/plays/start', { playerName: 'Kiran', target: 'Rajat', difficulty: 'corporate' })).json();
+    await post(`/api/plays/${b.id}/finish`, { score: 400, hits: 4, totalThrows: 10, accuracy: 40, durationMs: 1000, targetHits: { Rajat: 4, '<x>': 'lots' }, targetsFaced: ['Rajat'] });
+
+    const r = await (await admin('correct-horse-battery')).json();
+    const play = r.plays.find((p: { id: string }) => p.id === a.id);
+    expect(play.custom).toEqual({ name: 'Monday Blues', words: ['Phir se bMonday/b?'] });
+    const rajat = r.stats.mostTargeted.find((t: { name: string }) => t.name === 'Rajat');
+    expect(rajat).toMatchObject({ hits: 5, picks: 2, attackers: 2, custom: false });
+    expect(r.stats.mostTargeted[0].name).toBe('Rajat');
+    expect(r.stats.mostTargeted.find((t: { name: string }) => t.name === 'Monday Blues')).toMatchObject({ hits: 2, custom: true });
+    expect(r.stats.rivalries[0]).toMatchObject({ player: 'Kiran', target: 'Rajat', hits: 4 });
+    expect(r.stats.customTargets).toBeGreaterThanOrEqual(1);
+  });
+
   it('rejects a play without a name', async () => {
     expect((await post('/api/plays/start', { playerName: '' })).status).toBe(400);
   });

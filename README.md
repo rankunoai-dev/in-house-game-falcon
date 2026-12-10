@@ -80,6 +80,19 @@ and accuracy. It also shows totals (players, top score, shots taken, ₹
 collected) and has a **Download CSV** button. The table refreshes every 10
 seconds.
 
+It also ranks targets: **🎯 Most targeted** (hits taken, rounds in the hot
+seat, how many different players hit them) and **⚔️ Who targets whom** (the
+player → target pairs with the most hits). Each row shows hits per target, and
+Stress Buster rounds show the custom name and the anger words.
+
+## Stress Buster (custom target)
+
+In setup (the **✍️ STRESS BUSTER** tab) or in the "Who's next?" picker after a
+hit, a player can type any name and up to three lines of anger words (60
+characters each). The words pop up every time that target is hit. Common
+abuses in English and Hinglish are refused with "Keep it office-safe!". The
+custom target is kept in memory only and is cleared on **Next customer**.
+
 - It needs the backend (for example the Railway deployment). With static
   hosting only, the panel says the server can't be reached.
 - Set `ADMIN_PASSWORD` on the server. The password is checked by the server

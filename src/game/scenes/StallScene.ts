@@ -80,6 +80,9 @@ export class StallScene extends Phaser.Scene {
   private reticle!: Phaser.GameObjects.Container;
 
   private score: ScoreState = createInitialScoreState();
+  /** Hits per target name this round, and everyone who was in the hot seat (for the organiser's stats). */
+  private targetHits: Record<string, number> = {};
+  private targetsFaced: string[] = [];
   private weapon: WeaponId = 'tomato';
   private lastRegularWeapon: WeaponId = 'tomato';
   private phase: Phase = 'intro';
@@ -107,6 +110,8 @@ export class StallScene extends Phaser.Scene {
     this.lines = FALCON_DIALOGUES[data.setup.settings.language];
     this.taunts = TARGET_TAUNTS[data.setup.settings.language];
     this.score = createInitialScoreState(CARNIVAL_CONFIG.throwsPerRound);
+    this.targetHits = {};
+    this.targetsFaced = [];
     this.weapon = 'tomato';
     this.lastRegularWeapon = 'tomato';
     this.phase = 'intro';
@@ -259,6 +264,7 @@ export class StallScene extends Phaser.Scene {
     this.spectators = [];
     const chosen = getCharacter(id);
     this.currentId = chosen.id;
+    if (!this.targetsFaced.includes(chosen.name)) this.targetsFaced.push(chosen.name);
     CHARACTERS.filter((c) => c.id !== chosen.id)
       .slice(0, L.spectatorSlots.length)
       .forEach((p, i) => {
@@ -839,6 +845,8 @@ export class StallScene extends Phaser.Scene {
     const stressBefore = this.score.stressLevel;
     this.score = next;
     this.consecutiveDodges = 0;
+    const hitName = this.target.profile.name;
+    this.targetHits[hitName] = (this.targetHits[hitName] ?? 0) + 1;
 
     // Visuals
     this.hitSound(w);
@@ -1172,6 +1180,8 @@ export class StallScene extends Phaser.Scene {
       timestamp: new Date().toISOString(),
       durationMs: Math.round(this.time.now - this.startedAt),
       throws: st.throws,
+      targetHits: { ...this.targetHits },
+      targetsFaced: [...this.targetsFaced],
     });
   }
 

@@ -14,6 +14,7 @@ import {
   WeaponDefinition,
   WeaponId,
 } from '../types/game';
+import { CUSTOM_ID, getCustomTarget } from './customTarget';
 import { TRENDY_DEALS, TrendyDeal } from './trendyDeals';
 
 const env = import.meta.env ?? {};
@@ -250,12 +251,21 @@ export const ROSTER: CharacterProfile[] = [
 
 export const DEFAULT_IDS = CHARACTERS.map((c) => c.id);
 
+/** The customer's own "Stress Buster" target, built from the name they typed. */
+export function customProfile(): CharacterProfile | null {
+  const t = getCustomTarget();
+  if (!t) return null;
+  return { ...profileFromDeal({ name: t.name, lines: t.lines }), id: CUSTOM_ID, idleTagline: 'Stress Buster mode: ON. Let it all out!', bio: 'Custom target' };
+}
+
 export function getCharacter(id: string): CharacterProfile {
+  if (id === CUSTOM_ID) return customProfile() ?? CHARACTERS[0];
   return ROSTER.find((c) => c.id === id) ?? CHARACTERS[0];
 }
 
 /** The catchphrase(s) shown when this person is hit. */
 export function trendyLinesFor(id: string): string[] {
+  if (id === CUSTOM_ID) return getCustomTarget()?.lines ?? [];
   const deal = TRENDY_DEALS.find((d) => d.characterId === id || (!d.characterId && dealId(d.name) === id));
   return deal?.lines.filter((l) => l.trim().length > 0) ?? [];
 }

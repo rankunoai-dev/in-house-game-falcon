@@ -6,6 +6,8 @@ import { soundEngine } from '../../services/audio/soundEngine';
 import { CharacterId, DifficultyId } from '../../types/game';
 import { CharacterAvatar } from '../art/CharacterAvatar';
 import { FalconArt } from '../art/FalconArt';
+import { CustomTargetForm } from '../CustomTargetForm';
+import { CUSTOM_ID } from '../../config/customTarget';
 import { TargetGrid } from '../TargetGrid';
 import { ChitBowl } from './ChitBowl';
 import { ChosenMask, MaskPicker } from './MaskPicker';
@@ -28,7 +30,7 @@ interface Props {
 const DIFF_ICONS: Record<DifficultyId, string> = { intern: '🧃', corporate: '💼', monday: '🔥' };
 
 export function SetupScreen({ provider, initial, reducedMotion, onStart, onBack, playerName }: Props) {
-  const [mode, setMode] = useState<'chit' | 'choose'>('chit');
+  const [mode, setMode] = useState<'chit' | 'choose' | 'custom'>('chit');
   const [chosen, setChosen] = useState<CharacterId | null>(initial.characterId ?? null);
   const [shuffleKey, setShuffleKey] = useState(0);
   const [reshuffleUsed, setReshuffleUsed] = useState(false);
@@ -80,8 +82,8 @@ export function SetupScreen({ provider, initial, reducedMotion, onStart, onBack,
             <h2 id="step1" className="font-display text-2xl tracking-wide text-fr-yellow">
               STEP 1 · PICK YOUR TARGET
             </h2>
-            <div className="flex rounded-2xl border-[3px] border-fr-ink bg-fr-ink p-1" role="tablist" aria-label="Selection mode">
-              {(['chit', 'choose'] as const).map((m) => (
+            <div className="flex flex-wrap rounded-2xl border-[3px] border-fr-ink bg-fr-ink p-1" role="tablist" aria-label="Selection mode">
+              {(['chit', 'choose', 'custom'] as const).map((m) => (
                 <button
                   key={m}
                   type="button"
@@ -90,7 +92,7 @@ export function SetupScreen({ provider, initial, reducedMotion, onStart, onBack,
                   onClick={() => setMode(m)}
                   className={`rounded-xl px-3 py-1.5 font-display text-lg tracking-wide transition ${mode === m ? 'bg-fr-yellow text-fr-ink' : 'text-fr-cream/80 hover:text-fr-cream'}`}
                 >
-                  {m === 'chit' ? '🎟️ PICK A CHIT' : '🎯 CHOOSE MY TARGET'}
+                  {m === 'chit' ? '🎟️ PICK A CHIT' : m === 'choose' ? '🎯 CHOOSE MY TARGET' : '✍️ STRESS BUSTER'}
                 </button>
               ))}
             </div>
@@ -98,8 +100,10 @@ export function SetupScreen({ provider, initial, reducedMotion, onStart, onBack,
 
           {mode === 'chit' ? (
             <ChitBowl shuffleKey={shuffleKey} onChosen={choose} reducedMotion={reducedMotion} />
-          ) : (
+          ) : mode === 'choose' ? (
             <TargetGrid onPick={choose} />
+          ) : (
+            <CustomTargetForm onCreated={() => choose(CUSTOM_ID)} onCancel={() => setMode('choose')} />
           )}
           {reshuffleUsed && <p className="mt-3 text-center text-sm text-fr-cream/70">Free reshuffle used. This pick is final!</p>}
         </section>
