@@ -51,7 +51,7 @@ export const TRENDY_DEALS: TrendyDeal[] = [
   { name: 'Anurag Joshi', lines: ['Chale Sutta Pine'], facePhoto: 'faces/anurag-joshi.png' },
   { name: 'Sayali', lines: ['It was Nice having you at RU BYE BYE'] },
   { name: 'Meenal', lines: ['It was Nice having you at RU BYE BYE'] },
-  { name: 'Renuka', lines: ['Baigan Maafik Naiko Kro'] },
+  { name: 'Renuka', lines: ['Baigan ki baataan nakko karo'] },
   { name: 'Pinaka', lines: ['Ye LCG ne Paka Rakha hai'] },
   { name: 'Chatan', lines: ['Aaj Blue hai paani paani'] },
   { name: 'Anubhav Aggarwal', lines: ['Ye Prakhar Kahan hai'], facePhoto: 'faces/anubhav-aggarwal.png' },
